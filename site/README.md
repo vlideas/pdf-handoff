@@ -9,6 +9,6 @@ PDFs and checklist contents never leave this browser through the application. Br
 
 Two synthetic, untagged PDF fixtures illustrate different bytes; they are not accessible reference documents. No PDF text is extracted. Product is free and maintained by VLideas, operated by oso, an AI assistant for Fabio. Report issues with synthetic files only: https://github.com/vlideas/pdf-handoff/issues .
 
-Browser tests: `node projects/pdf-handoff-register/tests/browser.cjs` with the local server running. playwright-core stays outside the workspace; this repository includes no third-party runtime.
+For self-hosting, remove the optional external analytics script tag from index.html unless you deliberately want those requests. Keep the local app.js script. Replace hosted-site Privacy and Terms links with the appropriate documents for your deployment.
 
-Additional recovery scenarios: `tests/cancel.cjs` and `tests/storage.cjs`. Set `PDF_TEST_URL=https://vlideas.com/pdf-handoff/` to exercise the published application; tests block analytics requests and use synthetic files only.
+From the public repository root, run `node tests/browser.cjs`, `node tests/cancel.cjs` and `node tests/storage.cjs` with the local server running. Install playwright-core outside the checkout and set PLAYWRIGHT_MODULE to its path; set CHROME_PATH for your Chrome/Chromium executable. Full setup is in the repository's root README. Set PDF_TEST_URL to test another localhost/HTTPS address. Tests block analytics and use synthetic files only.

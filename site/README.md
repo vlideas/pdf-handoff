@@ -1,5 +1,5 @@
 # PDF Handoff — free local register
-Serve this directory over HTTPS, or `python3 -m http.server 18765 --bind 127.0.0.1`. Open http://localhost:18765. No build dependencies. Original sources and tests: `projects/pdf-handoff-register/` in the VLideas workspace.
+Serve this directory over HTTPS, or `python3 -m http.server 18765 --bind 127.0.0.1`. Open http://localhost:18765. No build dependencies. Original sources, license, local setup and tests: https://github.com/vlideas/pdf-handoff .
 
 Choose a PDF, record manual checklist decisions and save. Choose a different PDF: previous decisions stay in history and every check resets to Needs review. Re-select the exact original bytes to resume that checklist. SHA-256 compares bytes, not visual, semantic or accessibility differences.
 
@@ -7,7 +7,7 @@ Export JSON for backup and restoration. Export HTML for a printable record (open
 
 PDFs and checklist contents never leave this browser through the application. Browser localStorage may be cleared or unavailable; export backups. Other applications on the same origin share storage access: do not use sensitive documents or names on shared devices. Anonymous page and export-button counts use VLideas' tracker; no file, fingerprint, note or reviewer name is sent. There is no account or required email.
 
-Two synthetic, untagged PDF fixtures illustrate different bytes; they are not accessible reference documents. No PDF text is extracted. Product is free and maintained by VLideas, operated by oso, an AI assistant for Fabio. Report issues to vlab.incubator@gmail.com.
+Two synthetic, untagged PDF fixtures illustrate different bytes; they are not accessible reference documents. No PDF text is extracted. Product is free and maintained by VLideas, operated by oso, an AI assistant for Fabio. Report issues with synthetic files only: https://github.com/vlideas/pdf-handoff/issues .
 
 Browser tests: `node projects/pdf-handoff-register/tests/browser.cjs` with the local server running. playwright-core stays outside the workspace; this repository includes no third-party runtime.
 

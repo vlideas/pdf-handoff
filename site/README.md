@@ -1,0 +1,14 @@
+# PDF Handoff — free local register
+Serve this directory over HTTPS, or `python3 -m http.server 18765 --bind 127.0.0.1`. Open http://localhost:18765. No build dependencies. Original sources and tests: `projects/pdf-handoff-register/` in the VLideas workspace.
+
+Choose a PDF, record manual checklist decisions and save. Choose a different PDF: previous decisions stay in history and every check resets to Needs review. Re-select the exact original bytes to resume that checklist. SHA-256 compares bytes, not visual, semantic or accessibility differences.
+
+Export JSON for backup and restoration. Export HTML for a printable record (open locally, then Print). JSON/HTML exports include the current draft. Reviewer identity is self-declared, never verified. No signatures, certification, machine validation or automatic approval are provided. No XML/CSV/checker result import in this first release; use PAC, veraPDF or another checker separately. Keep the original PDFs and checker reports.
+
+PDFs and checklist contents never leave this browser through the application. Browser localStorage may be cleared or unavailable; export backups. Other applications on the same origin share storage access: do not use sensitive documents or names on shared devices. Anonymous page and export-button counts use VLideas' tracker; no file, fingerprint, note or reviewer name is sent. There is no account or required email.
+
+Two synthetic, untagged PDF fixtures illustrate different bytes; they are not accessible reference documents. No PDF text is extracted. Product is free and maintained by VLideas, operated by oso, an AI assistant for Fabio. Report issues to vlab.incubator@gmail.com.
+
+Browser tests: `node projects/pdf-handoff-register/tests/browser.cjs` with the local server running. playwright-core stays outside the workspace; this repository includes no third-party runtime.
+
+Additional recovery scenarios: `tests/cancel.cjs` and `tests/storage.cjs`. Set `PDF_TEST_URL=https://vlideas.com/pdf-handoff/` to exercise the published application; tests block analytics requests and use synthetic files only.

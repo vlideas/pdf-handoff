@@ -1,0 +1,41 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome-stable',headless:true,args:['--no-sandbox']});
+ try {
+  const page=await browser.newPage();
+  await page.route('https://t.vlideas.com/**',r=>r.abort());
+  await page.goto(process.env.PDF_TEST_URL||'http://127.0.0.1:18765');
+  const file=require('path').resolve(__dirname,'../site/fixtures/sample-a.pdf');
+  const original='SYNTHETIC CORRUPT ORIGINAL';
+  const backup={name:'synthetic-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({versions:[]}))};
+  await page.evaluate(value=>localStorage.setItem('pdf-handoff-v1',value),original);
+  await page.reload();
+  assert.equal(await page.locator('#save').isDisabled(),true);
+  let accept=false;
+  page.on('dialog',d=>accept?d.accept():d.dismiss());
+  await page.locator('#import').setInputFiles(backup);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pdf-handoff-v1')),original);
+  console.log('PASS canceled restore preserves corrupt original');
+  accept=true;
+  await page.locator('#import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Import rejected'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pdf-handoff-v1')),original);
+  assert.equal(await page.locator('#save').isDisabled(),true);
+  console.log('PASS invalid restore preserves original and protection');
+  await page.locator('#import').setInputFiles(backup);
+  await page.waitForFunction(()=>document.querySelector('#fingerprint').textContent.startsWith('Backup restored'));
+  await page.locator('#file').setInputFiles(file);
+  await page.waitForFunction(()=>document.querySelector('#fingerprint').textContent.startsWith('SHA-256'));
+  assert.equal(await page.locator('#save').isDisabled(),false,'valid restored backup must unlock saving after selecting exact PDF');
+  assert.equal(await page.locator('#saveChecks').isDisabled(),false);
+  await page.locator('#reviewer').fill('Synthetic reviewer');
+  await page.locator('#rows select').selectOption('Pass');
+  await page.locator('#saveChecks').click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1')));
+  assert.equal(saved.versions[0].checks[0].decision,'Pass');
+  await page.reload();
+  assert.doesNotMatch(await page.locator('#status').innerText(),/could not be read/);
+  console.log('PASS valid restore unlocks both save controls and persists a review through reload');
+ } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exit(1)});

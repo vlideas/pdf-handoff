@@ -1,5 +1,20 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 (async()=>{let b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});const p=await b.newPage({acceptDownloads:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.route('https://t.vlideas.com/**',r=>r.abort());await p.goto(process.env.PDF_TEST_URL||'http://127.0.0.1:18765');const fixture=n=>path.resolve(__dirname,'../site/fixtures/'+n);const passed=[];
+// Follow the deployed footer links, including when hosted under a subdirectory.
+const registerBase=new URL('.',p.url());
+for(const filename of ['privacy.html','terms.html']){
+ const link=p.locator(`footer a[href$="${filename}"]`);
+ assert.equal(await link.count(),1,`${filename}: exactly one footer link`);
+ const target=new URL(await link.getAttribute('href'),p.url());
+ assert.equal(target.origin,registerBase.origin);
+ assert.equal(target.pathname,registerBase.pathname+filename,`${filename}: scoped to register subdirectory`);
+ const response=await p.request.get(target.href);
+ assert.equal(response.status(),200,`${filename}: reachable`);
+ const body=await response.text();
+ assert(body.includes('PDF Handoff'),`${filename}: actual register document, not a fallback home`);
+ assert(!body.includes('t.vlideas.com/oso.js'),`${filename}: no extra analytics on information pages`);
+}
+passed.push('Privacy and Terms links resolve to the actual register documents under its subdirectory');
 await p.locator('#file').setInputFiles(fixture('sample-a.pdf'));await p.waitForFunction(()=>document.querySelector('#fingerprint').textContent.includes('SHA-256 '));await p.locator('#version').fill('A <img src=x onerror=alert(1)>');await p.locator('#reviewer').fill('Synthetic tester');await p.locator('#rows select').selectOption('Pass');await p.locator('#rows td').nth(2).locator('input').fill('note <script>alert(1)</script>');await p.locator('#save').click();let db=await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1')));assert.equal(db.versions[0].checks[0].decision,'Pass');assert.equal(db.versions[0].checks[0].note,'note <script>alert(1)</script>');passed.push('A: real PDF hashed; decision and note saved');
 await p.locator('#file').setInputFiles(fixture('sample-b.pdf'));await p.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('New PDF'));assert.equal(await p.locator('#rows select').inputValue(),'Needs review');assert.equal(await p.locator('#reviewer').inputValue(),'');assert.equal(await p.locator('#rows td').nth(2).locator('input').inputValue(),'');await p.locator('#version').fill('B');await p.locator('#save').click();db=await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1')));assert.equal(db.versions.length,2);assert.notEqual(db.versions[0].sha256,db.versions[1].sha256);assert.equal(db.versions[0].checks[0].decision,'Pass');assert.equal(db.versions[1].checks[0].decision,'Needs review');passed.push('B: decisions reset; A history intact');
 await p.reload();assert.equal(await p.locator('#history li').count(),2);await p.locator('#file').setInputFiles(fixture('sample-a.pdf'));await p.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Exact'));assert.equal(await p.locator('#rows select').inputValue(),'Pass');await p.locator('#rows select').selectOption('Fail');await p.locator('#saveChecks').click();db=await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1')));assert.equal(db.versions.find(x=>x.label==='B').checks[0].decision,'Needs review');assert.equal(db.versions.find(x=>x.name==='sample-a.pdf').checks[0].decision,'Fail');passed.push('Reload and editing A cannot mutate B');

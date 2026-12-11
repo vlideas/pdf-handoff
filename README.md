@@ -31,7 +31,7 @@ The hosted snapshot includes the optional `https://t.vlideas.com/oso.js` analyti
 
 ## Tests
 
-The four files under tests/ cover synthetic browser checks: normal two-version flow and JSON/HTML roundtrip, cancelled file changes, corrupted/full storage, reviewer name validation and recovery from a valid backup after unreadable local data. They block analytics requests and never submit real data. They are checks of these scenarios, not a WCAG conformance audit.
+The files under tests/ cover synthetic browser checks: normal two-version flow and JSON/HTML roundtrip, cancelled file changes, corrupted/full storage, reviewer name validation and recovery from a valid backup after unreadable local data, and restoration while an earlier PDF fingerprint is still pending. They block analytics requests and never submit real data. They are checks of these scenarios, not a WCAG conformance audit.
 
 Install playwright-core outside the checkout, then set its module location and your Chrome/Chromium executable (the tests default to Google Chrome):
 
@@ -44,6 +44,7 @@ node tests/browser.cjs
 node tests/cancel.cjs
 node tests/storage.cjs
 node tests/recovery.cjs
+node tests/import-race.cjs
 ```
 
 Set PDF_TEST_URL to a different localhost/HTTPS address if needed. No dependencies or browser binaries are committed.

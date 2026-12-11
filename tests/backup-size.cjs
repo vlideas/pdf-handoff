@@ -33,5 +33,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Backup exceeds 50 MB'));
  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1'))),data);
  console.log('PASS >50 MB backup rejected before parsing; previous register preserved');
+ // The larger read allowance is not a storage-capacity promise. A genuine quota
+ // failure must preserve the previous saved register and its portable backup.
+ const overQuota={versions:[{sha256:'f'.repeat(64),name:'synthetic-over-quota.pdf',label:'Synthetic quota case',checks:[{item:'Synthetic',decision:'Needs review',note:'x'.repeat(8*1024*1024),reviewer:''}]}]};
+ await p.locator('#import').setInputFiles({name:'over-quota.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(overQuota))});
+ await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Save failed: browser storage unavailable or full'));
+ assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1'))),data);
+ const [afterFailure]=await Promise.all([p.waitForEvent('download'),p.locator('#export').click()]);
+ assert.deepEqual(JSON.parse(fs.readFileSync(await afterFailure.path(),'utf8')),data);
+ await p.reload();assert.doesNotMatch(await p.locator('#status').innerText(),/could not be read/);
+ assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('pdf-handoff-v1'))),data);
+ console.log('PASS real Chromium storage quota failure preserves saved data, export and reload');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

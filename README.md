@@ -45,6 +45,7 @@ node tests/cancel.cjs
 node tests/storage.cjs
 node tests/recovery.cjs
 node tests/import-race.cjs
+node tests/limits.cjs
 ```
 
 Set PDF_TEST_URL to a different localhost/HTTPS address if needed. No dependencies or browser binaries are committed.

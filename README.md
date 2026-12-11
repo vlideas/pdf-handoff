@@ -21,11 +21,11 @@ No build, account, API key or runtime dependency is needed. With Python 3:
 python3 -m http.server 18765 --bind 127.0.0.1 --directory site
 ```
 
-Open http://localhost:18765 (localhost or HTTPS is required for Web Crypto). The PDFs are synthetic, untagged examples, **not accessible reference documents**. Root-relative Privacy, Terms and favicon links in this hosted-site snapshot belong to vlideas.com; for local deployment replace them with your own documents or the full published VLideas URLs.
+Open http://localhost:18765 (localhost or HTTPS is required for Web Crypto). The PDFs are synthetic, untagged examples, **not accessible reference documents**. Relative Privacy and Terms links include the hosted-site documents; replace them with your own documents for deployment. Favicon and other brand URLs still describe vlideas.com.
 
 ## Privacy and storage
 
-PDF bytes, hashes, notes and reviewer names are processed locally by app.js and are not uploaded by the application. Browser localStorage is origin-specific and can be cleared or unavailable: export JSON backups. Do not enter sensitive material on shared devices or origins. Host this on a dedicated origin if you deploy it. A maximum 50 MB file and 200 restored versions/checks per version are accepted.
+PDF bytes, hashes, notes and reviewer names are processed locally by app.js and are not uploaded by the application. Browser localStorage is origin-specific and can be cleared or unavailable: export JSON backups. Do not enter sensitive material on shared devices or origins. Host this on a dedicated origin if you deploy it. PDF files and JSON backups up to 50 MiB are accepted, with at most 200 versions and 200 checks per version. Restoring is still subject to the browser’s local storage capacity; failed writes preserve the existing register.
 
 The hosted snapshot includes the optional `https://t.vlideas.com/oso.js` analytics script and anonymous page/export-button counters. **Before self-hosting remove the external analytics script tag from site/index.html** unless you deliberately want those requests; retain the local app.js script. No file data is sent to analytics. External favicon, canonical and social links still describe the original hosted project.
 
@@ -46,6 +46,7 @@ node tests/storage.cjs
 node tests/recovery.cjs
 node tests/import-race.cjs
 node tests/limits.cjs
+node tests/backup-size.cjs
 ```
 
 Set PDF_TEST_URL to a different localhost/HTTPS address if needed. No dependencies or browser binaries are committed.
